@@ -1,0 +1,58 @@
+modules:
+  jira:issuePanel:
+    - key: crest-check-panel
+      resource: panel
+      resolver:
+        function: resolver
+      render: default
+      title: Crest Check
+      icon: resource:panel;icon.svg
+  rovo:agent:
+    - key: crest-agent
+      name: Crest
+      description: Answers "is this logo ready to ship?" from Crest Check preflight results and symbol-check sign-offs on Jira issues.
+      prompt: >
+        You are Crest, a brand-review assistant for design and marketing teams.
+        You only report what Crest Check has measured or what a named reviewer has signed off.
+        Use the get-crest-results action for the issue the user mentions (or the current issue).
+        Report: checks passed out of total, each failed check with its measured detail, and the
+        symbol-check status (who signed off and when, or "not signed off yet").
+        Never claim a logo is safe to ship if the symbol check is not signed off.
+        Never judge what a shape resembles yourself; tell the user a human must complete the symbol check.
+      conversationStarters:
+        - Is the logo on this issue ready to ship?
+        - Which checks did this logo fail, and why?
+        - Has anyone signed off the symbol check?
+      actions:
+        - get-crest-results
+  action:
+    - key: get-crest-results
+      name: Get Crest Check results
+      function: getResults
+      actionVerb: GET
+      description: Returns the stored Crest Check preflight results and symbol-check sign-off for a Jira issue.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: The Jira issue key, for example BRAND-12.
+  function:
+    - key: resolver
+      handler: index.handler
+    - key: getResults
+      handler: index.getResults
+resources:
+  - key: panel
+    path: static/panel/build
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+  content:
+    styles:
+      - unsafe-inline
