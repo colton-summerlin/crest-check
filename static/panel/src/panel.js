@@ -3,7 +3,7 @@ import { preflight, SYMBOL_VIEWS, SYMBOL_QUESTION } from "../../../src/lib/prefl
 
 const app = document.getElementById("app");
 const IMG = /\.(png|jpe?g|svg|webp|gif)$/i;
-let ctx, stored, files = [], current = null;
+let ctx, stored, files = [], current = null, note = "";
 
 const h = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -54,7 +54,7 @@ function render() {
       <h3>Symbol check (human sign-off)</h3><p>${h(SYMBOL_QUESTION)}</p>
       <div class="views">${SYMBOL_VIEWS.map((v) => `<figure><canvas data-view="${v.id}"></canvas><figcaption><label><input type="checkbox" class="seen" value="${v.id}" ${f.signoff ? "checked disabled" : ""}> ${h(v.label)}</label></figcaption></figure>`).join("")}</div>`;
     html += f.signoff
-      ? `<p class="${f.signoff.concern ? "warn" : "signed"}">Signed off ${new Date(f.signoff.at).toLocaleString()}${f.signoff.concern ? `, concern: ${h(f.signoff.concern)}` : ": no unintended symbol seen."}</p>`
+      ? `<p class="${f.signoff.concern ? "warn" : "signed"}">Signed off ${new Date(f.signoff.at).toLocaleString()}${f.signoff.concern ? `, concern: ${h(f.signoff.concern)}` : ": no unintended symbol seen."}</p>${note ? `<p class="warn small">${h(note)}</p>` : ""}`
       : `<p><input id="concern" placeholder="Concern (leave empty if none)" style="width:100%;padding:6px"></p><button id="sign" disabled>Sign off symbol check</button> <span class="muted">Tick every view first.</span>`;
   }
   app.innerHTML = html;
@@ -66,7 +66,12 @@ function render() {
     if (sign) {
       boxes.forEach((b) => (b.onchange = () => (sign.disabled = !boxes.every((x) => x.checked))));
       sign.onclick = async () => {
-        stored = await invoke("signOff", { attachmentId: current.id, views: boxes.map((b) => b.value), concern: document.getElementById("concern").value.trim() });
+        sign.disabled = true;
+        const r = await invoke("signOff", { attachmentId: current.id, views: boxes.map((b) => b.value), concern: document.getElementById("concern").value.trim() });
+        stored = r;
+        note = r && r.commentPosted === false
+          ? "Signed off and saved, but the summary comment could not be posted to this issue."
+          : "";
         render();
       };
     }
@@ -79,6 +84,7 @@ async function run() {
   const result = preflight(pixels(img));
   if (!result.ok) { app.insertAdjacentHTML("beforeend", `<p class="warn">${h(result.error)}</p>`); return; }
   stored = await invoke("savePreflight", { attachmentId: current.id, name: current.filename, result });
+  note = "";
   render();
 }
 
@@ -88,6 +94,8 @@ async function run() {
   const res = await requestJira(`/rest/api/3/issue/${key}?fields=attachment`);
   files = ((await res.json()).fields.attachment || []).filter((a) => IMG.test(a.filename) || /^image\//.test(a.mimeType));
   current = files[0] || null;
-  stored = await invoke("load");
+  try { stored = await invoke("load"); } catch (e) { stored = null; }
   render();
-})();
+})().catch((e) => {
+  app.innerHTML = `<p class="warn">Crest Check could not load: ${h(e && e.message ? e.message : e)}</p>`;
+});

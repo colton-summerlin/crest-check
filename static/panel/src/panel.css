@@ -8,3 +8,4 @@ ul.checks{list-style:none;padding:0;margin:12px 0}ul.checks li{padding:6px 0;bor
 .views figure{margin:0;text-align:center}.views canvas{width:100%;aspect-ratio:1;background:#f7f8f9;border-radius:6px}
 .views figcaption{font-size:12px;color:#626f86}.swatch{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:4px;border:1px solid #0002}
 .signed{background:#dcfff1;padding:8px;border-radius:6px}.warn{background:#fff7d6;padding:8px;border-radius:6px}
+.small{font-size:12px}

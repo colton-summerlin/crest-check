@@ -1,5 +1,7 @@
-import Resolver from "@forge/resolver";
+import ResolverImport from "@forge/resolver";
 import api, { route } from "@forge/api";
+// Forge bundles the CJS resolver so the default import can be the module namespace; unwrap it.
+const Resolver = typeof ResolverImport === "function" ? ResolverImport : ResolverImport.default;
 
 const PROP = "crest-check";
 const resolver = new Resolver();
@@ -39,11 +41,25 @@ resolver.define("signOff", async ({ payload, context }) => {
   await writeProp(key, cur);
   const verdict = payload.concern ? `Concern raised: ${payload.concern}` : "No unintended symbol seen in any view.";
   const text = `Crest Check: ${f.name} passed ${f.result.passed}/${f.result.total} measured checks. Symbol check: ${verdict}`;
-  await api.asUser().requestJira(route`/rest/api/3/issue/${key}/comment`, {
-    method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text }] }] } }),
-  });
-  return cur;
+  // The sign-off is already saved. A comment failure must not undo it, so report it
+  // back to the panel with commentPosted instead of throwing.
+  let commentPosted = false, commentError = "";
+  try {
+    const res = await api.asUser().requestJira(route`/rest/api/3/issue/${key}/comment`, {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ body: { type: "doc", version: 1, content: [{ type: "paragraph", content: [{ type: "text", text }] }] } }),
+    });
+    commentPosted = res.ok;
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      commentError = `Jira returned ${res.status}`;
+      console.error(`Crest Check: sign-off comment on ${key} failed: ${res.status} ${body.slice(0, 500)}`);
+    }
+  } catch (e) {
+    commentError = e && e.message ? e.message : String(e);
+    console.error(`Crest Check: sign-off comment on ${key} failed: ${commentError}`);
+  }
+  return { ...cur, commentPosted, commentError };
 });
 
 export const handler = resolver.getDefinitions();

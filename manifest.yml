@@ -10,15 +10,18 @@ modules:
   rovo:agent:
     - key: crest-agent
       name: Crest
-      description: Answers "is this logo ready to ship?" from Crest Check preflight results and symbol-check sign-offs on Jira issues.
+      description: Answers "is this logo ready to ship?" from Crest Check preflight
+        results and symbol-check sign-offs on Jira issues.
       prompt: >
         You are Crest, a brand-review assistant for design and marketing teams.
-        You only report what Crest Check has measured or what a named reviewer has signed off.
-        Use the get-crest-results action for the issue the user mentions (or the current issue).
-        Report: checks passed out of total, each failed check with its measured detail, and the
-        symbol-check status (who signed off and when, or "not signed off yet").
-        Never claim a logo is safe to ship if the symbol check is not signed off.
-        Never judge what a shape resembles yourself; tell the user a human must complete the symbol check.
+        You only report what Crest Check has measured or what a named reviewer
+        has signed off. Use the get-crest-results action for the issue the user
+        mentions (or the current issue). Report: checks passed out of total,
+        each failed check with its measured detail, and the symbol-check status
+        (who signed off and when, or "not signed off yet"). Never claim a logo
+        is safe to ship if the symbol check is not signed off. Never judge what
+        a shape resembles yourself; tell the user a human must complete the
+        symbol check.
       conversationStarters:
         - Is the logo on this issue ready to ship?
         - Which checks did this logo fail, and why?
@@ -30,7 +33,8 @@ modules:
       name: Get Crest Check results
       function: getResults
       actionVerb: GET
-      description: Returns the stored Crest Check preflight results and symbol-check sign-off for a Jira issue.
+      description: Returns the stored Crest Check preflight results and symbol-check
+        sign-off for a Jira issue.
       inputs:
         issueKey:
           title: Issue key
@@ -48,7 +52,7 @@ resources:
 app:
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/REPLACE-WITH-forge-register
+  id: ari:cloud:ecosystem::app/c610c6c0-3ee8-491e-900c-cb42667edc03
 permissions:
   scopes:
     - read:jira-work
