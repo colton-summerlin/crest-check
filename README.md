@@ -4,6 +4,10 @@
 
 Codegeist 2026 entry, category **Apps for Business Teams** (marketing and brand teams). Built on Atlassian Forge.
 
+## Install (no CLI needed)
+
+**[Install Crest Check on Jira](https://summerlinautomation.com/crest-check/install)**: opens Atlassian's install page for this app. Pick your Jira site and confirm. No Forge CLI, no build step.
+
 ## The problem
 Logos ship with problems nobody measured: they turn to mush as a 16 px browser tab, vanish on a dark background, carry six colours that print badly, or, worst, read as something unintended when flipped or seen as a silhouette. Brand reviews in Jira usually come down to "looks good to me" in a comment.
 
